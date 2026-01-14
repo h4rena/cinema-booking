@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${movie.title} + ' - Cinema Booking'">Movie Detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/movie-detail.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar scrolled">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="/">CINEMA</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Films</a></li>
+                <li><a href="#cinemas">Cinémas</a></li>
+                <li><a href="#experiences">Expériences</a></li>
+                <li><a href="#food">Nourriture</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn-secondary">Connexion</button>
+                <button class="btn-primary">Réserver</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Movie Hero -->
+    <section class="movie-hero" th:if="${movie != null}">
+        <div class="movie-hero-bg" th:style="'background-image: url(' + ${movie.headerImage} + ')'"></div>
+        <div class="movie-hero-overlay"></div>
+        <div class="container">
+            <div class="movie-hero-content">
+                <div class="movie-poster-large">
+                    <img th:src="${movie.posterImage}" th:alt="${movie.title}"
+                         onerror="this.src='https://via.placeholder.com/400x600/1a1a1a/ffffff?text=No+Image'">
+                </div>
+                <div class="movie-details">
+                    <div class="movie-status-badge" th:text="${movie.status}">Tickets On Sale</div>
+                    <h1 class="movie-title" th:text="${movie.title}">Inside Out 2</h1>
+                    
+                    <div class="movie-meta-info">
+                        <span class="meta-item">
+                            <strong>Classification:</strong> 
+                            <span th:text="${movie.ageRating}">CTC</span>
+                        </span>
+                        <span class="meta-item">
+                            <strong>Durée:</strong> 
+                            <span th:text="${movie.runtimeMin + ' min'}">105 min</span>
+                        </span>
+                        <span class="meta-item">
+                            <strong>Sortie:</strong> 
+                            <span th:text="${#temporals.format(movie.releaseDate, 'dd/MM/yyyy')}">13/06/2024</span>
+                        </span>
+                    </div>
+
+                    <div class="movie-genres-detail">
+                        <strong>Genres:</strong>
+                        <span th:each="genre, iterStat : ${movie.genres}" 
+                              th:text="${genre.genreName + (iterStat.last ? '' : ', ')}">
+                        </span>
+                    </div>
+
+                    <div class="movie-director" th:if="${movie.director != null}">
+                        <strong>Réalisateur:</strong>
+                        <span th:text="${movie.director.directorName}">Kelsey Mann</span>
+                    </div>
+
+                    <div class="movie-cast" th:if="${movie.cast != null and !movie.cast.empty}">
+                        <strong>Casting:</strong>
+                        <span th:each="cast, iterStat : ${movie.cast}" 
+                              th:text="${cast.castName + (iterStat.last ? '' : ', ')}">
+                        </span>
+                    </div>
+
+                    <p class="movie-description" th:text="${movie.synopsis ?: movie.description}">
+                        Dans Inside Out 2, Disney et Pixar plongent à nouveau dans l'esprit de Riley...
+                    </p>
+
+                    <div class="movie-actions">
+                        <button class="btn-large btn-primary" onclick="scrollToShowings()">
+                            🎫 Réserver des billets
+                        </button>
+                        <a th:href="${movie.trailerLink}" target="_blank" class="btn-large btn-outline">
+                            ▶ Voir la bande-annonce
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Showings Section -->
+    <section class="showings-section" id="showings">
+        <div class="container">
+            <h2>Séances disponibles</h2>
+            
+            <!-- Date Selector -->
+            <div class="date-selector">
+                <button class="date-btn active">Aujourd'hui</button>
+                <button class="date-btn">Demain</button>
+                <button class="date-btn">Sam 15</button>
+                <button class="date-btn">Dim 16</button>
+                <button class="date-btn">Lun 17</button>
+            </div>
+
+            <!-- Cinema Showings -->
+            <div class="cinema-showings">
+                <div class="cinema-showing-item">
+                    <div class="cinema-info">
+                        <h3>Chadstone</h3>
+                        <p>VIC - Melbourne</p>
+                    </div>
+                    <div class="showing-times">
+                        <button class="time-btn">10:30</button>
+                        <button class="time-btn">13:00</button>
+                        <button class="time-btn">13:30</button>
+                        <button class="time-btn">15:30</button>
+                        <button class="time-btn">16:00</button>
+                        <button class="time-btn">18:00</button>
+                        <button class="time-btn sold-out">18:30</button>
+                    </div>
+                </div>
+
+                <div class="no-showings" style="display: none;">
+                    <p>Aucune séance disponible pour ce jour. Veuillez sélectionner une autre date.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Movies -->
+    <section class="related-movies">
+        <div class="container">
+            <h2>Films similaires</h2>
+            <div class="movies-grid">
+                <!-- Ces cartes seraient remplies dynamiquement -->
+                <div class="movie-card">
+                    <div class="movie-poster">
+                        <img src="https://via.placeholder.com/300x450/1a1a1a/ffffff?text=Film+1" alt="Film">
+                    </div>
+                    <div class="movie-info">
+                        <h3>Film recommandé 1</h3>
+                        <button class="btn-book">Réserver</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>À propos</h4>
+                    <ul>
+                        <li><a href="#">Notre histoire</a></li>
+                        <li><a href="#">Carrières</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="#">Cartes cadeaux</a></li>
+                        <li><a href="#">Programme fidélité</a></li>
+                        <li><a href="#">Groupes</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Aide</h4>
+                    <ul>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Conditions</a></li>
+                        <li><a href="#">Confidentialité</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Cinema Booking. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/movie-detail.js}"></script>
+</body>
+</html>
